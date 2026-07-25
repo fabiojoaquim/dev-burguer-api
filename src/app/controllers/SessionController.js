@@ -45,11 +45,16 @@ class SessionController {
         }
 
         const token = jwt.sign(
-            { id: exisLingUser.id }, 
+            { 
+                id: exisLingUser.id, 
+                admin: exisLingUser.admin, 
+                name: exisLingUser.name 
+            }, 
             authConfig.secret, 
             {
             expiresIn: authConfig.expiresIn,
-        });
+        }
+    );
 
     return response.status(200).json({
             id: exisLingUser.id,

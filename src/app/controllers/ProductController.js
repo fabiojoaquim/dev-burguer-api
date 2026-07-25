@@ -1,39 +1,104 @@
 
 import * as Yup from 'yup';
 import Product from '../models/Product.js';
+import Category from '../models/Category.js';
 
 class ProductController {
   async store(request, response) {
+
+    console.log("BODY:", request.body);
+    console.log("QUERY:", request.query);
+    console.log("FILE:", request.file);
+    console.log("HEADERS:", request.headers["content-type"]);
+
     const schema = Yup.object({
       name: Yup.string().required(),
-      price: Yup.number().required(), 
-      category: Yup.string().required(),
+      price: Yup.number().required(),
+      category_id: Yup.number().required(),
+      offer: Yup.boolean(),
     });
 
     try {
-    schema.validateSync(request.body, { abortEarly: false });
-}catch (err) {
-    return response.status(400).json({ error: err.errors });
-}
+      schema.validateSync(request.body, { abortEarly: false });
+    } catch (err) {
+      return response.status(400).json({ error: err.errors });
+    }
 
-const { name, price, category } = request.body;
-const { filename } = request.file;
+    const { name, price, category_id, offer } = request.body;
+    const { filename } = request.file;
 
-const newProduct = await Product.create({
+    const newProduct = await Product.create({
       name,
       price,
-      category,
-      path: filename
+      category_id,
+      path: filename,
+      offer
     });
 
-      return response.status(201).json(newProduct);
-    }
-
-    async index(_request, response) {
-      const products = await Product.findAll();
-
-      return response.status(200).json(products);
-    }
+    return response.status(201).json(newProduct);
   }
+
+  async update(request, response) {
+
+    console.log("BODY:", request.body);
+    console.log("QUERY:", request.query);
+    console.log("FILE:", request.file);
+    console.log("HEADERS:", request.headers["content-type"]);
+
+    const schema = Yup.object({
+      name: Yup.string(),
+      price: Yup.number(),
+      category_id: Yup.number(),
+      offer: Yup.boolean(),
+    });
+
+    try {
+      schema.validateSync(request.body, { abortEarly: false });
+    } catch (err) {
+      return response.status(400).json({ error: err.errors });
+    }
+
+    const { name, price, category_id, offer } = request.body;
+    const { id } = request.params;
+
+     let path = undefined;
+
+
+    if (request.file) {
+      path = request.file.filename;
+    }
+    
   
-  export default new ProductController();
+    await Product.update(
+      {
+        name,
+        price,
+        category_id,
+        path,
+        offer: offer === 'true'
+      },
+      {
+        where: {
+          id
+        }
+      }
+    );
+
+
+    return response.status(200).json();
+  }
+
+  async index(_request, response) {
+    const products = await Product.findAll({
+      include: {
+        model: Category,
+        as: 'category',
+        attributes: ['id', 'name'],
+      }
+    });
+
+    return response.status(200).json(products);
+  }
+}
+
+export default new ProductController();

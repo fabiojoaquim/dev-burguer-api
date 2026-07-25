@@ -20,18 +20,17 @@ class UserController {
             admin: Yup.boolean()
         });
 
-try {
-    schema.validateSync(request.body, { abortEarly: false, strict: true });
-}catch (err) {
-    return response.status(400).json({ error: err.errors });
-}
+        try {
+            schema.validateSync(request.body, { abortEarly: false, strict: true });
+        } catch (err) {
+            return response.status(400).json({ error: err.errors });
+        }
 
 
-        
         const { name, email, password, admin } = request.body;
-        
+
         const exisLingUser = await User.findOne({
-            where: { 
+            where: {
                 email,
             }
         })
@@ -50,14 +49,14 @@ try {
             admin
         });
 
-    return response.status(201).json({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        admin: user.admin
-    });
+        return response.status(201).json({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            admin: user.admin
+        });
 
-}
+    }
 
 }
 

@@ -18,6 +18,8 @@
 			"recommended": true,
 			"complexity": {
 				"noThisInStatic": "off",
+				"useOptionChain": "off"
+		
 			}
 		}
 	},
