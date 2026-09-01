@@ -14,13 +14,44 @@ class Database {
         this.mongo();
     }
 
-    init() {
-        this.connection = new Sequelize(databaseConfig);
-        models
-        .map(model => model.init(this.connection))
-        .map(model => model.associate && model.associate(this.connection.models),
-    );
+ init() {
+    console.log('=== INICIANDO SEQUELIZE ===');
+
+    console.time('Sequelize connection');
+    this.connection = new Sequelize(databaseConfig);
+    console.timeEnd('Sequelize connection');
+
+    console.time('User.init');
+    User.init(this.connection);
+    console.timeEnd('User.init');
+
+    console.time('Product.init');
+    Product.init(this.connection);
+    console.timeEnd('Product.init');
+
+    console.time('Category.init');
+    Category.init(this.connection);
+    console.timeEnd('Category.init');
+
+    console.log('=== INICIANDO ASSOCIATIONS ===');
+
+    console.time('User.associate');
+    User.associate && User.associate(this.connection.models);
+    console.timeEnd('User.associate');
+
+    console.time('Product.associate');
+    Product.associate && Product.associate(this.connection.models);
+    console.timeEnd('Product.associate');
+
+    console.time('Category.associate');
+    Category.associate && Category.associate(this.connection.models);
+    console.timeEnd('Category.associate');
+
+    console.log('=== SEQUELIZE FINALIZADO ===');
 }
+    
+
+
     mongo() {
         this.mongooseConnection = mongoose.connect(
             'mongodb://localhost:27017/devburguer',
